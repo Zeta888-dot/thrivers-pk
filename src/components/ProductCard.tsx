@@ -89,16 +89,16 @@ export default function ProductCard({ product }: { product: Product }) {
 
           {/* Chitral Special tag + Sanity badges - top left */}
           {(isChitral || badgeList.length > 0) && (
-            <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5 pointer-events-none">
+            <div className="absolute top-2 left-2 md:top-3 md:left-3 flex flex-col items-start gap-1 md:gap-1.5 pointer-events-none">
               {isChitral && (
-                <span className="bg-[#2e3b12]/90 text-white text-[10px] md:text-[11px] font-medium tracking-wide px-3 py-1 rounded-full">
+                <span className="bg-[#2e3b12]/90 text-white text-[9px] md:text-[11px] font-medium tracking-wide px-2 py-0.5 md:px-3 md:py-1 rounded-full whitespace-nowrap">
                   Chitral Special
                 </span>
               )}
               {badgeList.slice(0, 3).map((badge) => (
                 <span
                   key={badge}
-                  className="bg-white/95 text-gray-900 text-[10px] md:text-[11px] font-medium tracking-wide px-3 py-1 rounded-full"
+                  className="bg-white/95 text-gray-900 text-[9px] md:text-[11px] font-medium tracking-wide px-2 py-0.5 md:px-3 md:py-1 rounded-full whitespace-nowrap"
                 >
                   {badge}
                 </span>
@@ -108,7 +108,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
           {/* Sold out pill - northstory jaisa top right */}
           {soldOut && (
-            <span className="absolute top-3 right-3 bg-[#e9ece7]/95 text-gray-800 text-xs font-medium px-3.5 py-1.5 rounded-full pointer-events-none">
+            <span className="absolute top-2 right-2 md:top-3 md:right-3 bg-[#e9ece7]/95 text-gray-800 text-[9px] md:text-xs font-medium px-2 py-0.5 md:px-3.5 md:py-1.5 rounded-full whitespace-nowrap pointer-events-none">
               Sold out
             </span>
           )}
