@@ -119,6 +119,25 @@ button:disabled {
 .animate-fade {
   animation: fadeIn 0.4s ease;
 }
+/* Size chart: mobile bottom sheet slides up */
+@keyframes sheetUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.animate-sheet-up {
+  animation: sheetUp 0.25s ease-out;
+}
+@media (min-width: 768px) {
+  .animate-sheet-up {
+    animation: none;
+  }
+}
 /* Animated trash lid - sirf lid rotate hoti hai */
 .trash-icon {
   overflow: visible;

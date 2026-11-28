@@ -99,6 +99,21 @@ export const product = defineType({
       of: [{ type: 'image', options: { hotspot: true } }],
     }),
     defineField({
+      name: 'sizeChart',
+      title: 'Size Chart',
+      description: "Size chart image for this product. If empty, the category's size chart is used.",
+      type: 'image',
+      options: { hotspot: false },
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alt Text',
+          type: 'string',
+          description: 'Image ka chhota description (accessibility aur SEO ke liye).',
+        }),
+      ],
+    }),
+    defineField({
       name: 'category',
       title: 'Category',
       description:

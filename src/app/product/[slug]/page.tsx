@@ -9,6 +9,7 @@ import { useCartStore } from '@/store/cartStore'
 import { PortableText } from 'next-sanity'
 import ProductCard from '@/components/ProductCard'
 import Breadcrumb, { type BreadcrumbItem } from '@/components/Breadcrumb'
+import SizeChartModal from '@/components/SizeChartModal'
 
 const fmt = (n: number) =>
   n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -187,6 +188,12 @@ export default function ProductPage() {
     )
   }
 
+  const effectiveSizeChart = product.sizeChart?.url
+    ? product.sizeChart
+    : product.category?.sizeChart?.url
+      ? product.category.sizeChart
+      : null
+
   const images: string[] = product.images || []
   const stockColor = isSoldOut ? '#9ca3af' : isLowStock ? '#f59e0b' : '#22c55e'
   const stockLabel = isSoldOut ? 'Sold out' : isLowStock ? 'Low stock' : 'In stock'
@@ -317,6 +324,10 @@ export default function ProductPage() {
                 })}
               </div>
             </div>
+          )}
+
+          {effectiveSizeChart && (
+            <SizeChartModal image={effectiveSizeChart} productName={product.name} />
           )}
 
           {/* Outline buttons - hover black */}

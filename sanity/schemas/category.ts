@@ -72,6 +72,21 @@ export const category = defineType({
         }),
       ],
     }),
+    defineField({
+      name: 'sizeChart',
+      title: 'Size Chart',
+      description: 'Default size chart for all products in this category.',
+      type: 'image',
+      options: { hotspot: false },
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alt Text',
+          type: 'string',
+          description: 'Image ka chhota description (accessibility aur SEO ke liye).',
+        }),
+      ],
+    }),
   ],
   preview: {
     select: {

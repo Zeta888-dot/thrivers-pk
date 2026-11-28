@@ -10,9 +10,21 @@ const productFields = `
   price,
   compareAtPrice,
   "images": images[].asset->url,
+  "sizeChart": sizeChart {
+    "url": asset->url,
+    "alt": alt,
+    "width": asset->metadata.dimensions.width,
+    "height": asset->metadata.dimensions.height
+  },
   category -> {
     name,
-    "slug": slug.current
+    "slug": slug.current,
+    "sizeChart": sizeChart {
+      "url": asset->url,
+      "alt": alt,
+      "width": asset->metadata.dimensions.width,
+      "height": asset->metadata.dimensions.height
+    }
   },
   colors,
   sizes,
@@ -143,5 +155,13 @@ export const heroQuery = groq`
         }
       }
     }
+  }
+`
+
+// Chitral Special ke liye content check (home page default line server par decide karna hai)
+export const chitralContentQuery = groq`
+  {
+    "categories": count(*[_type == "category" && coalesce(origin, "thrivers") == "chitral_special"]),
+    "products": count(*[_type == "product" && coalesce(origin, "thrivers") == "chitral_special"])
   }
 `
