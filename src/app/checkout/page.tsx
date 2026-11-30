@@ -1,11 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useCartStore } from '@/store/cartStore'
 import { WhatsappLogo, Truck } from '@phosphor-icons/react'
 import { sanityImg } from '@/lib/sanity'
+import { trackEvent } from '@/lib/fbq'
 
 const fmt = (n: number) =>
   n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -24,10 +25,25 @@ export default function CheckoutPage() {
   })
   const [paymentMethod, setPaymentMethod] = useState<'cod' | 'whatsapp'>('cod')
   const [loading, setLoading] = useState(false)
+  const initiateTracked = useRef(false)
+  const purchaseFired = useRef(false)
 
   const deliveryCharge = 300
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
   const grandTotal = total + deliveryCharge
+
+  // InitiateCheckout: once on mount, only when there is something to check out
+  useEffect(() => {
+    if (initiateTracked.current || items.length === 0) return
+    initiateTracked.current = true
+    trackEvent('InitiateCheckout', {
+      content_ids: items.map((item) => item.id),
+      contents: items.map((item) => ({ id: item.id, quantity: item.quantity })),
+      num_items: items.reduce((sum, item) => sum + item.quantity, 0),
+      value: grandTotal,
+      currency: 'PKR',
+    })
+  }, [items, grandTotal])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -56,6 +72,25 @@ export default function CheckoutPage() {
       })
 
       const data = await response.json()
+
+      // Purchase: fire only after a confirmed API success, before the cart is cleared.
+      if (response.ok && data.success && !purchaseFired.current) {
+        purchaseFired.current = true
+        const purchasedItems = [...items]
+        const purchasedTotal = grandTotal
+        trackEvent(
+          'Purchase',
+          {
+            content_ids: purchasedItems.map((item) => item.id),
+            contents: purchasedItems.map((item) => ({ id: item.id, quantity: item.quantity })),
+            content_type: 'product',
+            num_items: purchasedItems.reduce((sum, item) => sum + item.quantity, 0),
+            value: purchasedTotal,
+            currency: 'PKR',
+          },
+          typeof data.orderId === 'string' && data.orderId ? data.orderId : undefined
+        )
+      }
 
       if (paymentMethod === 'whatsapp' && data.whatsappLink) {
         window.open(data.whatsappLink, '_blank')

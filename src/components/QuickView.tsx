@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { ShoppingCartSimpleIcon, X, Check } from '@phosphor-icons/react'
 import { useCartStore } from '@/store/cartStore'
 import { sanityImg } from '@/lib/sanity'
+import { trackEvent } from '@/lib/fbq'
 
 interface Product {
   _id: string
@@ -97,6 +98,14 @@ export default function QuickView({
       size: size || undefined,
       images: product.images || [],
     })
+    trackEvent('AddToCart', {
+      content_ids: [product._id],
+      content_name: product.name,
+      content_type: 'product',
+      value: product.price,
+      currency: 'PKR',
+      contents: [{ id: product._id, quantity: 1 }],
+    })
     // Sirf tick dikhao
     setAdded(true)
     // 0.8s baad modal band + cart auto-open
@@ -117,6 +126,14 @@ export default function QuickView({
       color,
       size: size || undefined,
       images: product.images || [],
+    })
+    trackEvent('AddToCart', {
+      content_ids: [product._id],
+      content_name: product.name,
+      content_type: 'product',
+      value: product.price,
+      currency: 'PKR',
+      contents: [{ id: product._id, quantity: 1 }],
     })
     onClose()
     router.push('/checkout')

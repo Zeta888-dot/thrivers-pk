@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { CaretDown, MagnifyingGlass, ShoppingCartSimpleIcon, X } from '@phosphor-icons/react'
 import { useRouter, useParams } from 'next/navigation'
 import { client, sanityImg } from '@/lib/sanity'
@@ -10,6 +10,7 @@ import { PortableText } from 'next-sanity'
 import ProductCard from '@/components/ProductCard'
 import Breadcrumb, { type BreadcrumbItem } from '@/components/Breadcrumb'
 import SizeChartModal from '@/components/SizeChartModal'
+import { trackEvent } from '@/lib/fbq'
 
 const fmt = (n: number) =>
   n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -58,6 +59,7 @@ export default function ProductPage() {
   const [selectedColor, setSelectedColor] = useState('')
   const [selectedSize, setSelectedSize] = useState('')
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null)
+  const viewContentTracked = useRef<string | null>(null)
 
   const { addItem, toggleCart } = useCartStore()
   const isSoldOut =
@@ -123,6 +125,19 @@ export default function ProductPage() {
     fetchProduct()
   }, [slug])
 
+  // ViewContent: once per loaded product (ref guard covers React strict mode)
+  useEffect(() => {
+    if (!product?._id || viewContentTracked.current === product._id) return
+    viewContentTracked.current = product._id
+    trackEvent('ViewContent', {
+      content_ids: [product._id],
+      content_name: product.name,
+      content_type: 'product',
+      value: product.price,
+      currency: 'PKR',
+    })
+  }, [product])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setLightboxIdx(null)
@@ -142,6 +157,14 @@ export default function ProductPage() {
       size: selectedSize,
       images: product.images || [],
     })
+    trackEvent('AddToCart', {
+      content_ids: [product._id],
+      content_name: product.name,
+      content_type: 'product',
+      value: product.price,
+      currency: 'PKR',
+      contents: [{ id: product._id, quantity: 1 }],
+    })
     toggleCart()
   }
 
@@ -155,6 +178,14 @@ export default function ProductPage() {
       color: selectedColor,
       size: selectedSize,
       images: product.images || [],
+    })
+    trackEvent('AddToCart', {
+      content_ids: [product._id],
+      content_name: product.name,
+      content_type: 'product',
+      value: product.price,
+      currency: 'PKR',
+      contents: [{ id: product._id, quantity: 1 }],
     })
     router.push('/checkout')
   }

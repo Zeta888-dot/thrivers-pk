@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import "./globals.css";
+import MetaPixel from "@/components/MetaPixel";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CartDrawer from "@/components/CartDrawer";
@@ -168,6 +170,9 @@ export default function RootLayout({
         <link rel="preconnect" href="https://cdn.sanity.io" />
       </head>
       <body className="font-sans antialiased">
+        <Suspense fallback={null}>
+          <MetaPixel />
+        </Suspense>
         <Header />
         <main className="min-h-screen overflow-x-clip">{children}</main>
         <Footer />
