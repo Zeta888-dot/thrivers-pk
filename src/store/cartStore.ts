@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 
 export interface CartItem {
   id: string
@@ -20,23 +21,35 @@ interface CartState {
   toggleCart: () => void
 }
 
-export const useCartStore = create<CartState>((set) => ({
-  items: [],
-  isOpen: false,
-  
-  addItem: (item) => set((state) => {
-    const existing = state.items.find(i => i.id === item.id && i.color === item.color && i.size === item.size)
-    if (existing) {
-      return { items: state.items.map(i => i.id === item.id ? { ...i, quantity: i.quantity + item.quantity } : i) }
+// skipHydration keeps server and first client render identical; CartHydrator
+// restores the saved cart after mount so a refresh on /checkout doesn't empty it.
+export const useCartStore = create<CartState>()(
+  persist(
+    (set) => ({
+      items: [],
+      isOpen: false,
+
+      addItem: (item) => set((state) => {
+        const existing = state.items.find(i => i.id === item.id && i.color === item.color && i.size === item.size)
+        if (existing) {
+          return { items: state.items.map(i => i.id === item.id ? { ...i, quantity: i.quantity + item.quantity } : i) }
+        }
+        return { items: [...state.items, item] }
+      }),
+
+      removeItem: (id) => set((state) => ({ items: state.items.filter(i => i.id !== id) })),
+
+      updateQuantity: (id, quantity) => set((state) => ({ items: state.items.map(i => i.id === id ? { ...i, quantity } : i) })),
+
+      clearCart: () => set({ items: [] }),
+
+      toggleCart: () => set((state) => ({ isOpen: !state.isOpen })),
+    }),
+    {
+      name: 'thrivers_cart',
+      version: 1,
+      skipHydration: true,
+      partialize: (state) => ({ items: state.items }),
     }
-    return { items: [...state.items, item] }
-  }),
-  
-  removeItem: (id) => set((state) => ({ items: state.items.filter(i => i.id !== id) })),
-  
-  updateQuantity: (id, quantity) => set((state) => ({ items: state.items.map(i => i.id === id ? { ...i, quantity } : i) })),
-  
-  clearCart: () => set({ items: [] }),
-  
-  toggleCart: () => set((state) => ({ isOpen: !state.isOpen })),
-}))
+  )
+)

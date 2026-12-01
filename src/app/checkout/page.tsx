@@ -73,6 +73,11 @@ export default function CheckoutPage() {
 
       const data = await response.json()
 
+      // A failed order must not clear the cart or show a false success page.
+      if (!response.ok || !data?.success) {
+        throw new Error(typeof data?.error === 'string' ? data.error : 'Order failed')
+      }
+
       // Purchase: fire only after a confirmed API success, before the cart is cleared.
       if (response.ok && data.success && !purchaseFired.current) {
         purchaseFired.current = true
@@ -95,6 +100,11 @@ export default function CheckoutPage() {
       if (paymentMethod === 'whatsapp' && data.whatsappLink) {
         window.open(data.whatsappLink, '_blank')
       }
+
+      // Lets /checkout/success tell a real order apart from a direct visit.
+      try {
+        sessionStorage.setItem('thrivers_last_order_success', String(data.orderId || 'ok'))
+      } catch {}
 
       clearCart()
       router.push('/checkout/success')

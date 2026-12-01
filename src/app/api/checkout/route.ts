@@ -6,7 +6,8 @@ const client = createClient({
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'l9jivley',
   dataset: 'production',
   apiVersion: '2026-06-28',
-  token: process.env.NEXT_PUBLIC_SANITY_TOKEN,
+  // Prefer a server-only token; keep the old public var as a fallback for existing deploys.
+  token: process.env.SANITY_WRITE_TOKEN || process.env.NEXT_PUBLIC_SANITY_TOKEN,
   useCdn: false,
 })
 

@@ -1,11 +1,33 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 
 import { CheckCircle } from '@phosphor-icons/react'
 
 export default function SuccessPage() {
+  const router = useRouter()
+  const [verified, setVerified] = useState(false)
+
+  // Only a real completed order may see this page; direct visits go back to Shop.
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem('thrivers_last_order_success')) {
+        setVerified(true)
+        return
+      }
+    } catch {
+      // Storage unavailable (private mode): don't block a legitimate success.
+      setVerified(true)
+      return
+    }
+    router.replace('/shop')
+  }, [router])
+
+  if (!verified) return null
+
   return (
     <div className="pt-6 md:pt-10 min-h-screen bg-white flex items-center justify-center px-6">
       <motion.div
