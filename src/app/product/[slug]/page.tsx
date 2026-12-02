@@ -10,7 +10,7 @@ import { PortableText } from 'next-sanity'
 import ProductCard from '@/components/ProductCard'
 import Breadcrumb, { type BreadcrumbItem } from '@/components/Breadcrumb'
 import SizeChartModal from '@/components/SizeChartModal'
-import { trackEvent } from '@/lib/fbq'
+import { trackAddToCart, trackViewContent } from '@/lib/fbq'
 
 const fmt = (n: number) =>
   n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -129,10 +129,10 @@ export default function ProductPage() {
   useEffect(() => {
     if (!product?._id || viewContentTracked.current === product._id) return
     viewContentTracked.current = product._id
-    trackEvent('ViewContent', {
+    trackViewContent({
       content_ids: [product._id],
       content_name: product.name,
-      content_type: 'product',
+      content_type: 'product_group',
       value: product.price,
       currency: 'PKR',
     })
@@ -157,11 +157,11 @@ export default function ProductPage() {
       size: selectedSize,
       images: product.images || [],
     })
-    trackEvent('AddToCart', {
+    trackAddToCart({
       content_ids: [product._id],
       content_name: product.name,
-      content_type: 'product',
-      value: product.price,
+      content_type: 'product_group',
+      value: product.price * 1,
       currency: 'PKR',
       contents: [{ id: product._id, quantity: 1 }],
     })
@@ -179,11 +179,11 @@ export default function ProductPage() {
       size: selectedSize,
       images: product.images || [],
     })
-    trackEvent('AddToCart', {
+    trackAddToCart({
       content_ids: [product._id],
       content_name: product.name,
-      content_type: 'product',
-      value: product.price,
+      content_type: 'product_group',
+      value: product.price * 1,
       currency: 'PKR',
       contents: [{ id: product._id, quantity: 1 }],
     })

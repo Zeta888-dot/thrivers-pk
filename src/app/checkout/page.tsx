@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useCartStore } from '@/store/cartStore'
 import { WhatsappLogo, Truck } from '@phosphor-icons/react'
 import { sanityImg } from '@/lib/sanity'
-import { trackEvent } from '@/lib/fbq'
+import { trackEvent, trackPurchase } from '@/lib/fbq'
 
 const fmt = (n: number) =>
   n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -79,22 +79,29 @@ export default function CheckoutPage() {
       }
 
       // Purchase: fire only after a confirmed API success, before the cart is cleared.
-      if (response.ok && data.success && !purchaseFired.current) {
+      // Ref guard covers double submit in this mount; sessionStorage covers refreshes.
+      const orderId = typeof data.orderId === 'string' && data.orderId ? data.orderId : ''
+      const purchaseKey = orderId || 'ok'
+      let alreadyFired = false
+      try {
+        alreadyFired = sessionStorage.getItem('thrivers_purchase_fired') === purchaseKey
+      } catch {}
+
+      if (response.ok && data.success && !purchaseFired.current && !alreadyFired) {
         purchaseFired.current = true
+        try {
+          sessionStorage.setItem('thrivers_purchase_fired', purchaseKey)
+        } catch {}
         const purchasedItems = [...items]
-        const purchasedTotal = grandTotal
-        trackEvent(
-          'Purchase',
-          {
-            content_ids: purchasedItems.map((item) => item.id),
-            contents: purchasedItems.map((item) => ({ id: item.id, quantity: item.quantity })),
-            content_type: 'product',
-            num_items: purchasedItems.reduce((sum, item) => sum + item.quantity, 0),
-            value: purchasedTotal,
-            currency: 'PKR',
-          },
-          typeof data.orderId === 'string' && data.orderId ? data.orderId : undefined
-        )
+        trackPurchase({
+          content_ids: purchasedItems.map((item) => item.id),
+          content_type: 'product_group',
+          contents: purchasedItems.map((item) => ({ id: item.id, quantity: item.quantity })),
+          num_items: purchasedItems.reduce((sum, item) => sum + item.quantity, 0),
+          value: grandTotal,
+          currency: 'PKR',
+          eventId: orderId || undefined,
+        })
       }
 
       if (paymentMethod === 'whatsapp' && data.whatsappLink) {

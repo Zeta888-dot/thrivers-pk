@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { ShoppingCartSimpleIcon, X, Check } from '@phosphor-icons/react'
 import { useCartStore } from '@/store/cartStore'
 import { sanityImg } from '@/lib/sanity'
-import { trackEvent } from '@/lib/fbq'
+import { trackAddToCart } from '@/lib/fbq'
 
 interface Product {
   _id: string
@@ -98,11 +98,11 @@ export default function QuickView({
       size: size || undefined,
       images: product.images || [],
     })
-    trackEvent('AddToCart', {
+    trackAddToCart({
       content_ids: [product._id],
       content_name: product.name,
-      content_type: 'product',
-      value: product.price,
+      content_type: 'product_group',
+      value: product.price * 1,
       currency: 'PKR',
       contents: [{ id: product._id, quantity: 1 }],
     })
@@ -127,11 +127,11 @@ export default function QuickView({
       size: size || undefined,
       images: product.images || [],
     })
-    trackEvent('AddToCart', {
+    trackAddToCart({
       content_ids: [product._id],
       content_name: product.name,
-      content_type: 'product',
-      value: product.price,
+      content_type: 'product_group',
+      value: product.price * 1,
       currency: 'PKR',
       contents: [{ id: product._id, quantity: 1 }],
     })
