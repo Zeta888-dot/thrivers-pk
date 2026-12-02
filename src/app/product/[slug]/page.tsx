@@ -10,7 +10,7 @@ import { PortableText } from 'next-sanity'
 import ProductCard from '@/components/ProductCard'
 import Breadcrumb, { type BreadcrumbItem } from '@/components/Breadcrumb'
 import SizeChartModal from '@/components/SizeChartModal'
-import { trackAddToCart, trackViewContent } from '@/lib/fbq'
+import { trackAddToCart, trackViewContent } from '@/lib/metaPixel'
 
 const fmt = (n: number) =>
   n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -125,18 +125,20 @@ export default function ProductPage() {
     fetchProduct()
   }, [slug])
 
-  // ViewContent: once per loaded product (ref guard covers React strict mode)
+  // ViewContent: once per product id (ref guard covers React strict mode)
   useEffect(() => {
     if (!product?._id || viewContentTracked.current === product._id) return
     viewContentTracked.current = product._id
     trackViewContent({
-      content_ids: [product._id],
-      content_name: product.name,
-      content_type: 'product_group',
-      value: product.price,
-      currency: 'PKR',
+      id: product._id,
+      name: product.name,
+      price: product.price,
+      category: product.category?.name,
+      quantity: 1,
     })
-  }, [product])
+    // Only re-fire when a different product id loads, never on re-render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product?._id])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -158,12 +160,11 @@ export default function ProductPage() {
       images: product.images || [],
     })
     trackAddToCart({
-      content_ids: [product._id],
-      content_name: product.name,
-      content_type: 'product_group',
-      value: product.price * 1,
-      currency: 'PKR',
-      contents: [{ id: product._id, quantity: 1 }],
+      id: product._id,
+      name: product.name,
+      price: product.price,
+      category: product.category?.name,
+      quantity: 1,
     })
     toggleCart()
   }
@@ -180,12 +181,11 @@ export default function ProductPage() {
       images: product.images || [],
     })
     trackAddToCart({
-      content_ids: [product._id],
-      content_name: product.name,
-      content_type: 'product_group',
-      value: product.price * 1,
-      currency: 'PKR',
-      contents: [{ id: product._id, quantity: 1 }],
+      id: product._id,
+      name: product.name,
+      price: product.price,
+      category: product.category?.name,
+      quantity: 1,
     })
     router.push('/checkout')
   }

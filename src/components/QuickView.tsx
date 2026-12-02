@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { ShoppingCartSimpleIcon, X, Check } from '@phosphor-icons/react'
 import { useCartStore } from '@/store/cartStore'
 import { sanityImg } from '@/lib/sanity'
-import { trackAddToCart } from '@/lib/fbq'
+import { trackAddToCart } from '@/lib/metaPixel'
 
 interface Product {
   _id: string
@@ -20,6 +20,7 @@ interface Product {
   stock?: string
   stockQuantity?: number
   unavailableSizes?: string[]
+  category?: { name: string; slug: string }
 }
 
 const fmt = (n: number) =>
@@ -99,12 +100,11 @@ export default function QuickView({
       images: product.images || [],
     })
     trackAddToCart({
-      content_ids: [product._id],
-      content_name: product.name,
-      content_type: 'product_group',
-      value: product.price * 1,
-      currency: 'PKR',
-      contents: [{ id: product._id, quantity: 1 }],
+      id: product._id,
+      name: product.name,
+      price: product.price,
+      category: product.category?.name,
+      quantity: 1,
     })
     // Sirf tick dikhao
     setAdded(true)
@@ -128,12 +128,11 @@ export default function QuickView({
       images: product.images || [],
     })
     trackAddToCart({
-      content_ids: [product._id],
-      content_name: product.name,
-      content_type: 'product_group',
-      value: product.price * 1,
-      currency: 'PKR',
-      contents: [{ id: product._id, quantity: 1 }],
+      id: product._id,
+      name: product.name,
+      price: product.price,
+      category: product.category?.name,
+      quantity: 1,
     })
     onClose()
     router.push('/checkout')

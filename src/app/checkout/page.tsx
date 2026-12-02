@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useCartStore } from '@/store/cartStore'
 import { WhatsappLogo, Truck } from '@phosphor-icons/react'
 import { sanityImg } from '@/lib/sanity'
-import { trackEvent, trackPurchase } from '@/lib/fbq'
+import { trackInitiateCheckout, trackPurchase } from '@/lib/metaPixel'
 
 const fmt = (n: number) =>
   n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -36,13 +36,7 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (initiateTracked.current || items.length === 0) return
     initiateTracked.current = true
-    trackEvent('InitiateCheckout', {
-      content_ids: items.map((item) => item.id),
-      contents: items.map((item) => ({ id: item.id, quantity: item.quantity })),
-      num_items: items.reduce((sum, item) => sum + item.quantity, 0),
-      value: grandTotal,
-      currency: 'PKR',
-    })
+    trackInitiateCheckout(items, grandTotal)
   }, [items, grandTotal])
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -93,15 +87,7 @@ export default function CheckoutPage() {
           sessionStorage.setItem('thrivers_purchase_fired', purchaseKey)
         } catch {}
         const purchasedItems = [...items]
-        trackPurchase({
-          content_ids: purchasedItems.map((item) => item.id),
-          content_type: 'product_group',
-          contents: purchasedItems.map((item) => ({ id: item.id, quantity: item.quantity })),
-          num_items: purchasedItems.reduce((sum, item) => sum + item.quantity, 0),
-          value: grandTotal,
-          currency: 'PKR',
-          eventId: orderId || undefined,
-        })
+        trackPurchase(purchasedItems, grandTotal, orderId || undefined)
       }
 
       if (paymentMethod === 'whatsapp' && data.whatsappLink) {
